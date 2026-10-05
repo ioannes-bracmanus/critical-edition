@@ -130,6 +130,34 @@
 \newcommand{\footArule}{\footnoterule}
 \newcommand{\footErule}{\footnoterule}
 
+\NewDocumentCommand{\afootnoterule}{O{T,A,E} m}{%
+	\def\CE@target@list{#1}%
+	\def\CE@replace@pipe##1|##2\relax{%
+		\ifstrempty{##2}{%
+			\gappto\CE@csv@list{##1}%
+		}{%
+			\gappto\CE@csv@list{##1,}%
+			\CE@replace@pipe##2\relax%
+		}%
+	}%
+	\gdef\CE@csv@list{}%
+	\expandafter\CE@replace@pipe\CE@target@list|\relax%
+	%
+	\def\CE@apply@rule##1{%
+		\ifstrequal{#2}{none}{%
+			\global\cslet{foot##1rule}\relax% Off footnoterule.
+		}{%
+			\ifstrequal{#2}{default}{%
+				\global\cslet{foot##1rule}\footnoterule% Restore the footnoterule.
+			}{%
+				\global\csdef{foot##1rule}{#2}%
+			}%
+		}%
+	}%
+	\let\do\CE@apply@rule%
+	\expandafter\docsvlist\expandafter{\CE@csv@list}%
+}
+
 % Counters for footT and footE, independtly of footA.
 \newcounter{footT}
 \let\thefootT\undefined
