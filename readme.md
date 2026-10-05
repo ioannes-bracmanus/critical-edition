@@ -72,6 +72,9 @@
   
 **`\footCcall{}` / `\footCmark`**
   Controlan el formato de la llamada o número referencial en el cuerpo del texto para la entrada C y el formato del número en el pie de página, respectivamente. Por defecto, para diferenciarse en el cuerpo del texto de las `\footT` y `\footE`, ambas macros están definidas como `\textsuperscript{#1)}`, siendo `)` el diferenciador en ambos casos.
+  
+**`\afootnoterule[T|A|E]{none}`**
+  Por defecto el paquete imprime para todas las *foots* una línea negra, una *footnoterule*; con el comando `\afootnoterule[T|A|E]{none}` se puede desactivar de la entrada a pie de página escogida, por ejemplo `\afootnoterule[E]{none}` para desactivar la línea negra de las `\footE`, las **Explicaciones**, pero puede añadirse más opciones con una ","; si no tiene opciones, `\afootnoterule{none}`, se desactivará para todas.
 
 **`\samelineseparatorA`**  
   Define el símbolo separador entre variantes que pertenecen a la misma línea en el aparato crítico, que por defecto es: `\char"02016` (si la tipografía utilizada no contiene el caracter y no hay intenciones de añadirlo, puede modificarse este símbolo separador en el preámbulo con `\renewcommand{\samelineseparatorA}{**nuevo símbolo**}`.
