@@ -97,14 +97,16 @@
 \global\betweenapparatusglue=10pt plus 0pt minus 4pt
 
 % Foots body indentation.
-\newdimen\footTparindent % Testimonium or witnesses indentation.
+\newdimen\footTparindent % Testimonia or witnesses indentation.
 \newdimen\footAparindent % Variants apparatus.
 \newdimen\footEparindent % Explicatio or explanation.
-\newdimen\footCparindent % Commentarium or comment.
+\newdimen\footEEparindent % Explanatio or detailled explanation.
+\newdimen\footCparindent % Commentarius or comment.
 
 \newdimen\footAhangindent  \footAhangindent=0pt
 \newdimen\footThangindent  \footThangindent=0pt
 \newdimen\footEhangindent  \footEhangindent=0pt
+\newdimen\footEEhangindent  \footEEhangindent=0pt
 \newdimen\footChangindent  \footChangindent=0pt
 
 \newcommand{\comparedisplay}[4]{% #1=macro, #2=string, #3=true, #4=false
@@ -114,8 +116,8 @@
 	\ifdefempty{#1}{#2}{#3}%
 }
 
-% Actives the indentation in footT and footE.
-\newcommand{\footindent}[2][T]{%
+% Actives the indentation in footT, footE and footEE.
+\newcommand{\footEEndent}[2][T]{%
 	\def\CE@set@indent##1{%
 		\ifstrequal{#2}{par}%
 		{\global\csgdef{foot##1@useparindent}{true}}%
@@ -129,8 +131,9 @@
 \newcommand{\footTrule}{\footnoterule}
 \newcommand{\footArule}{\footnoterule}
 \newcommand{\footErule}{\footnoterule}
+\newcommand{\footEErule}{\footnoterule}
 
-\NewDocumentCommand{\afootnoterule}{O{T,A,E} m}{%
+\NewDocumentCommand{\afootnoterule}{O{T,A,E,I} m}{%
 	\def\CE@target@list{#1}%
 	\def\CE@replace@pipe##1|##2\relax{%
 		\ifstrempty{##2}{%
@@ -158,11 +161,13 @@
 	\expandafter\docsvlist\expandafter{\CE@csv@list}%
 }
 
-% Counters for footT and footE, independtly of footA.
+% Counters for footT, footE, footEE, independently of footA.
 \newcounter{footT}
 \let\thefootT\undefined
 \newcounter{footE}
 \let\thefootE\undefined
+\newcounter{footEE}
+\let\thefootEE\undefined
 \newcounter{footC}
 \let\thefootC\undefined
 
@@ -172,11 +177,13 @@
 \newinsert\footTins
 \newinsert\footAins
 \newinsert\footEins
+\newinsert\footEEins
 
 % Local boxes for critgroup.
 \newbox\CE@local@footTbox
 \newbox\CE@local@footAbox
 \newbox\CE@local@footEbox
+\newbox\CE@local@footEEbox
 
 % critgroup boolean.
 \newbool{CE@incritgroup}
@@ -190,6 +197,7 @@
 \newcommand{\footAheight}{.6\textheight}
 \newcommand{\footTheight}{.6\textheight}
 \newcommand{\footEheight}{.6\textheight}
+\newcommand{\footEEheight}{.6\textheight}
 
 \newcommand*{\CE@setfudge}[2]{% #1 =save factor, #2 = coll width
 	\begingroup
@@ -341,6 +349,7 @@
 	\CE@printlocalnotes@worker{\CE@local@footTbox}{\CE@display@T}{\footTrule}{T}%
 	\CE@printlocalnotes@worker{\CE@local@footAbox}{\CE@display@A}{\footArule}{A}%
 	\CE@printlocalnotes@worker{\CE@local@footEbox}{\CE@display@E}{\footErule}{E}%
+	\CE@printlocalnotes@worker{\CE@local@footEEbox}{\CE@display@I}{\footEErule}{I}%
 	\endgroup
 }
 
@@ -351,6 +360,7 @@
 	\CE@printnotes{\footTins}{\CE@display@T}{\footTrule}{T}%
 	\CE@printnotes{\footAins}{\CE@display@A}{\footArule}{A}%
 	\CE@printnotes{\footEins}{\CE@display@E}{\footErule}{E}%
+	\CE@printnotes{\footEEins}{\CE@display@I}{\footEErule}{I}%
 }
 
 % Output routine integration.
@@ -368,6 +378,10 @@
 	\ifcsstring{footE@useparindent}{false}%
 	{\footEparindent=0pt}%
 	{\footEparindent=\CE@savedparindent}%
+	
+	\ifcsstring{footEE@useparindent}{false}%
+	{\footEEparindent=0pt}%
+	{\footEEparindent=\CE@savedparindent}%
 	
 	\ifcsstring{footC@useparindent}{false}%
 	{\footCparindent=0pt}%
@@ -387,6 +401,10 @@
 	\dimen\footEins=\footEheight\relax
 	\skip\footEins=\beforeapparatusglue
 	
+	\count\footEEins=1000
+	\dimen\footEEins=\footEEheight\relax
+	\skip\footEEins=\beforeapparatusglue
+	
 	\patchcmd{\@makecol}%
 	{\ifvbox\@kludgeins}%
 	{\simplecritical@doextrafeet\ifvbox\@kludgeins}%
@@ -400,11 +418,11 @@
 	}%
 }
 % Write protection in titles, indexes and heads.
-\pretocmd{\addcontentsline}{\begingroup\let\footT\@gobble\let\footE\@gobble\let\footA\@gobbletwo\let\footC\@gobble}{}{}
+\pretocmd{\addcontentsline}{\begingroup\let\footT\@gobble\let\footE\@gobble\let\footEE\@gobble\let\footA\@gobbletwo\let\footC\@gobble}{}{}
 \apptocmd{\addcontentsline}{\endgroup}{}{}
-\pretocmd{\markboth}{\begingroup\let\footT\@gobble\let\footE\@gobble\let\footA\@gobbletwo\let\footC\@gobble}{}{}
+\pretocmd{\markboth}{\begingroup\let\footT\@gobble\let\footE\@gobble\let\footEE\@gobble\let\footA\@gobbletwo\let\footC\@gobble}{}{}
 \apptocmd{\markboth}{\endgroup}{}{}
-\pretocmd{\markright}{\begingroup\let\footT\@gobble\let\footE\@gobble\let\footA\@gobbletwo\let\footC\@gobble}{}{}
+\pretocmd{\markright}{\begingroup\let\footT\@gobble\let\footE\@gobble\let\footEE\@gobble\let\footA\@gobbletwo\let\footC\@gobble}{}{}
 \apptocmd{\markright}{\endgroup}{}{}
 
 \newcommand{\scFootAAssoc}[3]{% #1 = bnumcount, #2 = footA_count, #3 = space
@@ -509,6 +527,48 @@
 					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEparindent\hangindent=\footEhangindent
 					\vskip 2pt %
 					\CE@noteEitem{\print@footE@marker{\thisbnum}{#2}}{\csuse{footE@text@\thisbnum @#2}}%
+				}%
+			}%
+			\endgroup
+		}%
+	}%
+}
+
+\newcommand{\scfootEEAssoc}[3]{% #1 = bnumcount, #2 = footEE_count, #3 = space
+	\csxdef{footEE@line@#1@#2}{\csuse{CE@line@#1}}%
+	\csgappto{line@footEE@trigger@#1@\csuse{CE@line@#1}}{%
+		\comparedisplay{\CE@display@I}{quad}%
+		{%
+			\begingroup
+			\edef\thisbnum{#1}%
+			\setbox0=\hbox{\footfontsize\CE@noteIitem{\print@footEE@marker{\thisbnum}{#2}}{\csuse{footEE@text@\thisbnum @#2}}}%
+			\dp0=0pt\relax
+			\ht0=\CE@fudgefactor\wd0\relax
+			\ifbool{CE@incritgroup}{%
+				\global\setbox\CE@local@footEEbox=\vbox{%
+					\unvbox\CE@local@footEEbox
+					\baselineskip=0pt\lineskip=0pt\lineskiplimit=-1000pt\parskip=0pt\relax
+					\box0
+				}%
+			}{%
+				\insert\footEEins{\baselineskip=0pt\lineskip=0pt\lineskiplimit=-1000pt\box0\penalty -50}%
+			}%
+			\endgroup
+		}%
+		{%
+			\begingroup
+			\edef\thisbnum{#1}%
+			\ifbool{CE@incritgroup}{%
+				\global\setbox\CE@local@footEEbox=\vbox{%
+					\unvbox\CE@local@footEEbox
+					\baselineskip=0pt\lineskip=0pt\lineskiplimit=-1000pt\parskip=0pt\relax
+					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEEparindent\hangindent=\footEEhangindent\CE@noteIitem{\print@footEE@marker{\thisbnum}{#2}}{\csuse{footEE@text@\thisbnum @#2}}%
+				}%
+			}{%
+				\insert\footEEins{%
+					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEEparindent\hangindent=\footEEhangindent
+					\vskip 2pt %
+					\CE@noteIitem{\print@footEE@marker{\thisbnum}{#2}}{\csuse{footEE@text@\thisbnum @#2}}%
 				}%
 			}%
 			\endgroup
@@ -665,6 +725,7 @@
 		\ifcsdef{line@footT@trigger@\the\CE@bnumcount @\the\CE@line@num}{\csuse{line@footT@trigger@\the\CE@bnumcount @\the\CE@line@num}}{}%
 		\ifcsdef{line@footA@trigger@\the\CE@bnumcount @\the\CE@line@num}{\csuse{line@footA@trigger@\the\CE@bnumcount @\the\CE@line@num}}{}%
 		\ifcsdef{line@footE@trigger@\the\CE@bnumcount @\the\CE@line@num}{\csuse{line@footE@trigger@\the\CE@bnumcount @\the\CE@line@num}}{}%
+		\ifcsdef{line@footEE@trigger@\the\CE@bnumcount @\the\CE@line@num}{\csuse{line@footEE@trigger@\the\CE@bnumcount @\the\CE@line@num}}{}%
 		\kern\dimexpr\textwidth-\wd\CE@one@line\relax
 		\unhbox\CE@one@line
 	}%
@@ -819,10 +880,12 @@
 		\ifstrequal{#2}{quad}{%
 			\ifstrequal{##1}{T}{\gdef\CE@display@T{quad}\global\let\CE@noteTitem\CE@noteT@quad}{}%
 			\ifstrequal{##1}{E}{\gdef\CE@display@E{quad}\global\let\CE@noteEitem\CE@noteE@quad}{}%
+			\ifstrequal{##1}{I}{\gdef\CE@display@I{quad}\global\let\CE@noteIitem\CE@noteI@quad}{}%
 			\ifstrequal{##1}{C}{\gdef\CE@display@C{quad}\global\let\CE@noteCitem\CE@noteC@quad}{}%
 		}{%
 			\ifstrequal{##1}{T}{\gdef\CE@display@T{block}\global\let\CE@noteTitem\CE@noteT@block}{}%
 			\ifstrequal{##1}{E}{\gdef\CE@display@E{block}\global\let\CE@noteEitem\CE@noteE@block}{}%
+			\ifstrequal{##1}{I}{\gdef\CE@display@I{block}\global\let\CE@noteIitem\CE@noteI@block}{}%
 			\ifstrequal{##1}{C}{\gdef\CE@display@C{block}\global\let\CE@noteCitem\CE@noteC@block}{}%
 		}%
 	}%
@@ -833,8 +896,10 @@
 % Foot format.
 \newcommand{\CE@noteT@block}[2]{#1#2\par}
 \newcommand{\CE@noteE@block}[2]{#1#2\par}
+\newcommand{\CE@noteI@block}[2]{#1#2\par}
 \newcommand{\CE@noteT@quad}[2]{#1#2\quad}
 \newcommand{\CE@noteE@quad}[2]{#1#2\quad}
+\newcommand{\CE@noteI@quad}[2]{#1#2\quad}
 \newcommand{\CE@noteC@block}[2]{#1#2\par}
 \newcommand{\CE@noteC@quad}[2]{#1#2\quad}
 
@@ -842,17 +907,20 @@
 \newcommand{\thefootA}[1]{\footAmark{#1}}
 \newcommand{\thefootT}{\arabic{footT}}
 \newcommand{\thefootE}{\arabic{footE}}
+\newcommand{\thefootEE}{\arabic{footEE}}
 \newcommand{\thefootC}{\arabic{footC}}
 
 % Superscript body number appearance.
 \newcommand{\footTcall}[1]{\textsuperscript{#1}}
 \newcommand{\footEcall}[1]{\textsuperscript{#1}}
+\newcommand{\footEEcall}[1]{\textsuperscript{#1}}
 \newcommand{\footCcall}[1]{\textsuperscript{#1)}}
 
 % Superscript foot number appearance.
 \newcommand{\footTmark}[1]{\textsuperscript{#1}\enskip}
 \newcommand{\footAmark}[1]{\textbf{#1}}
 \newcommand{\footEmark}[1]{\textsuperscript{#1}\enskip}
+\newcommand{\footEEmark}[1]{\textsuperscript{#1}\enskip}
 \newcommand{\footCmark}[1]{\textbf{#1)}\enskip}
 
 \newcommand{\print@footT@marker}[2]{%
@@ -873,6 +941,15 @@
 	\endgroup
 }
 
+\newcommand{\print@footEE@marker}[2]{%
+	\begingroup
+	\setcounter{footEE}{#2}%
+	\checkdefempty{\thefootEE}%
+	{}%
+	{{\footEEmark{\thefootEE}}}%
+	\endgroup
+}
+
 \newcommand{\print@footC@marker}[2]{%
 	\begingroup
 	\setcounter{footC}{#2}%
@@ -886,6 +963,8 @@
 \let\CE@noteTitem\CE@noteT@block
 \gdef\CE@display@E{block}     
 \let\CE@noteEitem\CE@noteE@block
+\gdef\CE@display@I{block}     
+\let\CE@noteIitem\CE@noteI@block
 \gdef\CE@display@C{block}     
 \let\CE@noteCitem\CE@noteC@block
 
@@ -982,15 +1061,66 @@
 				\global\setbox\CE@local@footEbox=\vbox{%
 					\unvbox\CE@local@footEbox
 					\baselineskip=0pt\lineskip=0pt\lineskiplimit=-1000pt\parskip=0pt\relax
-					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEparindent\hangindent=\footEhangindent
-					\vskip 2pt %
-					\CE@noteEitem{\print@footE@marker{\the\CE@bnumcount}{\the\value{footE}}}{\unexpanded{#2}}%
+					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEparindent\hangindent=\footEhangindent\CE@noteEitem{\print@footE@marker{\the\CE@bnumcount}{\the\value{footE}}}{\unexpanded{#2}}%
 				}%
 			}{%
 				\insert\footEins{%
 					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEparindent\hangindent=\footEhangindent
 					\vskip 2pt %
 					\CE@noteEitem{\print@footE@marker{\the\CE@bnumcount}{\the\value{footE}}}{\unexpanded{#2}}%
+				}%
+			}%
+			\endgroup
+		}%
+	}%
+	\endgroup
+}
+
+% The footEE (explanatio).
+\NewDocumentCommand{\footEE}{o +m}{%
+	\IfValueTF{#1}{%
+		\setcounter{footEE}{#1}%
+	}{%
+		\stepcounter{footEE}%
+	}%
+	\checkdefempty{\thefootEE}%
+	{}%
+	{{\footEEcall{\thefootEE}}}%
+	\begingroup
+	\ifbool{CE@numberedpar}{%
+		\csgdef{footEE@text@\the\CE@bnumcount @\the\value{footEE}}{#2}%
+		\CE@write@aux{\string\scfootEEAssoc{\the\CE@bnumcount}{\the\value{footEE}}{0pt}}%
+	}{%
+		\comparedisplay{\CE@display@I}{quad}%
+		{%
+			\begingroup
+			\setbox0=\hbox{\footfontsize\CE@noteIitem{\print@footEE@marker{\the\CE@bnumcount}{\the\value{footEE}}}{\unexpanded{#2}}}%
+			\dp0=0pt\relax
+			\ht0=\CE@fudgefactor\wd0\relax
+			\ifbool{CE@incritgroup}{%
+				\global\setbox\CE@local@footEEbox=\vbox{%
+					\unvbox\CE@local@footEEbox
+					\baselineskip=0pt\lineskip=0pt\lineskiplimit=-1000pt\parskip=0pt\relax
+					\box0
+				}%
+			}{%
+				\insert\footEEins{\baselineskip=0pt\lineskip=0pt\lineskiplimit=-1000pt\box0\penalty -50}%
+			}%
+			\endgroup
+		}%
+		{%
+			\begingroup
+			\ifbool{CE@incritgroup}{%
+				\global\setbox\CE@local@footEEbox=\vbox{%
+					\unvbox\CE@local@footEEbox
+					\baselineskip=0pt\lineskip=0pt\lineskiplimit=-1000pt\parskip=0pt\relax
+					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEEparindent\hangindent=\footEEhangindent\CE@noteIitem{\print@footEE@marker{\the\CE@bnumcount}{\the\value{footEE}}}{\unexpanded{#2}}%
+				}%
+			}{%
+				\insert\footEEins{%
+					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEEparindent\hangindent=\footEEhangindent
+					\vskip 2pt %
+					\CE@noteIitem{\print@footEE@marker{\the\CE@bnumcount}{\the\value{footEE}}}{\unexpanded{#2}}%
 				}%
 			}%
 			\endgroup
@@ -1069,16 +1199,26 @@
 	\fi
 }
 
+% A robust alias for each foot entry. An example of order: \explicatio for footnotes in Prefaces, Introductions or different information in a book of History, Philosophy, Literature, Psychology, etc.; \explanatio for footnotes for the footpage spaces with the text edited, for example a poetry text, or an explanation (long or short) after the critical apparatus in philological editions; \apparatus for critical apparatus with its own textual variants; \testimonia for the witnesses, this before textual variants; \commentarius is a "list" with additional information with its own number reference like footnotes, but with a ")" as differential, like "1)" which, in standard books, is edited after each chapter or after all book content as "Appendix". If the editor doesn't like this alias, he can change it with his own \NewCommandCopy{cmd}{\footE|\footEE|\footA|\footT|\footC}.
+\NewCommandCopy{\explicatio}{\footE}
+\NewCommandCopy{\explanatio}{\footEE}
+\NewCommandCopy{\apparatus}{\footA}
+\NewCommandCopy{\testimonia}{\footT}
+\NewCommandCopy{\commentarius}{\footC}
+
 % "critgroup" enviroment for isolated footnotes in differents critical editions of fragments.
 \newenvironment{critgroup}{%
 	\global\booltrue{CE@incritgroup}%
 	\edef\CE@saved@footT{\the\value{footT}}%
 	\edef\CE@saved@footE{\the\value{footE}}%
+	\edef\CE@saved@footEE{\the\value{footEE}}%
 	\setcounter{footT}{0}% Reset counters locally in critgroup.
 	\setcounter{footE}{0}%
+	\setcounter{footEE}{0}%
 	\global\setbox\CE@local@footTbox=\box\voidb@x
 	\global\setbox\CE@local@footAbox=\box\voidb@x
 	\global\setbox\CE@local@footEbox=\box\voidb@x
+	\global\setbox\CE@local@footEEbox=\box\voidb@x
 	\ifdefempty{\CE@grouplinenummargin}{}{%
 		\let\CE@linenummargin\CE@grouplinenummargin
 	}%
@@ -1091,6 +1231,7 @@
 	\CE@printlocalnotes
 	\setcounter{footT}{\CE@saved@footT}%
 	\setcounter{footE}{\CE@saved@footE}%
+	\setcounter{footEE}{\CE@saved@footEE}%
 	\global\boolfalse{CE@incritgroup}%
 }
 %
