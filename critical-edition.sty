@@ -117,7 +117,7 @@
 }
 
 % Actives the indentation in footT, footE and footEE.
-\newcommand{\footEEndent}[2][T]{%
+\newcommand{\footindent}[2][T]{%
 	\def\CE@set@indent##1{%
 		\ifstrequal{#2}{par}%
 		{\global\csgdef{foot##1@useparindent}{true}}%
