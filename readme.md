@@ -1,6 +1,6 @@
 # critical-edition
 
-**`critical-edition.sty`** es un paquete simple y "minimalista" para componer ediciones críticas en LaTeX, desarrollado a través de prompts y programación asistida por IA. Provee a los usuarios de cuatro tipos de **footnotes** (`\footT`, testimonios; `\footA`, aparato crítico o de variantes; `\footE`, explicaciones; y `footC`, comentarios/adiciones) y un **entorno numerado**.
+**`critical-edition.sty`** es un paquete simple y "minimalista" para componer ediciones críticas en LaTeX, desarrollado a través de prompts y programación asistida por IA. Provee a los usuarios de cuatro tipos de **footnotes** (`\footT`, testimonios; `\footA`, aparato crítico o de variantes; `\footE`, explicaciones; `\footEE`, explicaciones técnicas o filológicas de lo editado; y `footC`, comentarios/adiciones) y un **entorno numerado**.
 
 ## Lista de macros
 
@@ -15,7 +15,7 @@
 **`\postart` ... `\poend`**  
   Abre y cierra un bloque numerado para textos poéticos, con centrado parcial respecto a la página. Opcionalmente acepta un parámetro de ancho (ej. `\postart[0.90\textwidth]`). Por defecto usa un dimensionador `\pwidth=0.65\textwidth`, que se puede modificar en el preámbulo del archivo `.tex` con `\setlength{\pwidth}{Nº\textwidth}`.
 
----
+------
 
 ### 2) Contro de Numeración de Líneas y Márgenes
 
@@ -31,7 +31,7 @@
 **`\printlinenum{Nº}`**
   Fuerza la impresión marginal de una línea específica aunque no corresponda a la frecuencia regular (múltiplos de 5), pero no condiciona a que las siguientes continúen irregularmente si se utiliza nuevamente `\setotherline{}`.
 
----
+------
 
 ### 3) Pies de página
 
@@ -46,19 +46,22 @@
 **`\footE{Texto}`**  
   Registra una entrada en la **footnoteE** para explicaciones y otros usos generales. La `\footE` en este paquete tiene la función corriente de la clásica `\footnote`.
   
+**`\footEE{Texto}`**
+  Registra una entrada en la **footnoteEE** para explicaciones técnicas, generalmente incorporadas a pie de página de traducciones o textos críticos preparados.
+  
 **`\footC{Texto}`**
   Registra una entrada en la **footnoteC**, cuya función es introducir explicaciones detalladas que, según la edición, suelen figurar tras cada capítulo/parte o luego del propio libro, previo al *Apéndice*. A diferencia del resto de footnotes, esta en particular debe ser impresa manualmente durante la compilación tras recoger las entradas, y para hacerlo se debe utilizar el comando `\printfootC` para volcar las entradas donde se prefiera.
 
----
+------
 
 ### 4) Modificación de la apariencia del cuerpo de footnotes
 
-**`\foottype[T|E|C]{quad|block}`**  
+**`\foottype[T|E|EE|C]{quad|block}`**  
   Configura la disposición visual de las footnotes T, E o C:
   `block`: Imprime cada footnote como un párrafo independiente (por defecto).
   `quad`: Empaqueta todas las footnotes en un único párrafo horizontal.
 
-**`\footindent[T|A|E|C]{par|none}`**  
+**`\footindent[T|A|E|EE|C]{par|none}`**  
   Activa (`par`) o desactiva (`none`) la sangría de párrafo en el aparato seleccionado. Por defecto está en `par`.
 
 **`\footAmark{}`**  
@@ -67,13 +70,13 @@
 **`\footTmark{}` / `\footEmark{<texto>}`**  
   Controlan el formato del número en el pie de página para las entradas T y E (por defecto: `\textsuperscript{#1}`).
 
-**`\footTcall{}` / `\footEcall{}`**  
-  Controlan el formato de la llamada o número referencial en el cuerpo del texto para las entradas T y E (por defecto: `\textsuperscript{#1}`).
+**`\footTcall{}` / `\footEcall{}` / `\footEEcall{}`**  
+  Controlan el formato de la llamada o número referencial en el cuerpo del texto para las entradas T, E y EE (por defecto: `\textsuperscript{#1}`).
   
 **`\footCcall{}` / `\footCmark`**
   Controlan el formato de la llamada o número referencial en el cuerpo del texto para la entrada C y el formato del número en el pie de página, respectivamente. Por defecto, para diferenciarse en el cuerpo del texto de las `\footT` y `\footE`, ambas macros están definidas como `\textsuperscript{#1)}`, siendo `)` el diferenciador en ambos casos.
   
-**`\afootnoterule[T|A|E]{none}`**
+**`\afootnoterule[T|A|E|EE]{none}`**
   Por defecto el paquete imprime para todas las *foots* una línea negra, una *footnoterule*; con el comando `\afootnoterule[T|A|E]{none}` se puede desactivar de la entrada a pie de página escogida, por ejemplo `\afootnoterule[E]{none}` para desactivar la línea negra de las `\footE`, las **Explicaciones**, pero puede añadirse más opciones con una ","; si no tiene opciones, `\afootnoterule{none}`, se desactivará para todas.
 
 **`\samelineseparatorA`**  
@@ -82,7 +85,7 @@
 **`\lemmaseparatorA`**  
   Define el símbolo separador entre el lema y la variante en el aparato de variantes. Por defecto es `]` (se puede modificar con `\renewcommand{\lemmaseparatorA}{**nuevo símbolo**}`.
 
----
+------
 
 ### 5) Edición de fragmentos o antologías (`critgroup`)
 
@@ -94,6 +97,13 @@
 
 **`\groupnummarginsep{distancia izquierda}{distancia derecha}`**  
   Ajusta la separación del margen de numeración exclusivamente dentro del entorno `critgroup`.
+  
+------
 
+### 6) Alias incorporados para comodidad de uso
 
+**`\NewCommandCopy{cmd}{\footE|\footEE|\footA|\footT|\footC}`**  
+  Por comodidad, se designó en el paquete una serie de alias en latín para las entradas, que son: \explicatio para \footE; \explanatio para \footEE; \apparatus para \footA; \testimonia para \footT; \commentarius para \footC. En caso de que se prefiera cambiar el alias, basta con añadir en el preámbulo de su archivo `\NewcommandCopy{}{footE|EE|A|T|C}`. También puede sustituirse los alias con otro alias, incluso en el idioma de preferencia, por ejemplo: `\NewCommandCopy{\TextualVariants}{\apparatus}`.
+
+------
 #### Este paquete está bajo la licencia → **The LaTeX Project Public License**.
