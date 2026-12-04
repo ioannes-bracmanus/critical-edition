@@ -133,7 +133,7 @@
 \newcommand{\footErule}{\footnoterule}
 \newcommand{\footEErule}{\footnoterule}
 
-\NewDocumentCommand{\afootnoterule}{O{T,A,E,I} m}{%
+\NewDocumentCommand{\afootnoterule}{O{T,A,E,EE} m}{%
 	\def\CE@target@list{#1}%
 	\def\CE@replace@pipe##1|##2\relax{%
 		\ifstrempty{##2}{%
@@ -349,7 +349,7 @@
 	\CE@printlocalnotes@worker{\CE@local@footTbox}{\CE@display@T}{\footTrule}{T}%
 	\CE@printlocalnotes@worker{\CE@local@footAbox}{\CE@display@A}{\footArule}{A}%
 	\CE@printlocalnotes@worker{\CE@local@footEbox}{\CE@display@E}{\footErule}{E}%
-	\CE@printlocalnotes@worker{\CE@local@footEEbox}{\CE@display@I}{\footEErule}{I}%
+	\CE@printlocalnotes@worker{\CE@local@footEEbox}{\CE@display@EE}{\footEErule}{EE}%
 	\endgroup
 }
 
@@ -360,7 +360,7 @@
 	\CE@printnotes{\footTins}{\CE@display@T}{\footTrule}{T}%
 	\CE@printnotes{\footAins}{\CE@display@A}{\footArule}{A}%
 	\CE@printnotes{\footEins}{\CE@display@E}{\footErule}{E}%
-	\CE@printnotes{\footEEins}{\CE@display@I}{\footEErule}{I}%
+	\CE@printnotes{\footEEins}{\CE@display@EE}{\footEErule}{EE}%
 }
 
 % Output routine integration.
@@ -537,11 +537,11 @@
 \newcommand{\scfootEEAssoc}[3]{% #1 = bnumcount, #2 = footEE_count, #3 = space
 	\csxdef{footEE@line@#1@#2}{\csuse{CE@line@#1}}%
 	\csgappto{line@footEE@trigger@#1@\csuse{CE@line@#1}}{%
-		\comparedisplay{\CE@display@I}{quad}%
+		\comparedisplay{\CE@display@EE}{quad}%
 		{%
 			\begingroup
 			\edef\thisbnum{#1}%
-			\setbox0=\hbox{\footfontsize\CE@noteIitem{\print@footEE@marker{\thisbnum}{#2}}{\csuse{footEE@text@\thisbnum @#2}}}%
+			\setbox0=\hbox{\footfontsize\CE@noteEEitem{\print@footEE@marker{\thisbnum}{#2}}{\csuse{footEE@text@\thisbnum @#2}}}%
 			\dp0=0pt\relax
 			\ht0=\CE@fudgefactor\wd0\relax
 			\ifbool{CE@incritgroup}{%
@@ -562,13 +562,13 @@
 				\global\setbox\CE@local@footEEbox=\vbox{%
 					\unvbox\CE@local@footEEbox
 					\baselineskip=0pt\lineskip=0pt\lineskiplimit=-1000pt\parskip=0pt\relax
-					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEEparindent\hangindent=\footEEhangindent\CE@noteIitem{\print@footEE@marker{\thisbnum}{#2}}{\csuse{footEE@text@\thisbnum @#2}}%
+					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEEparindent\hangindent=\footEEhangindent\CE@noteEEitem{\print@footEE@marker{\thisbnum}{#2}}{\csuse{footEE@text@\thisbnum @#2}}%
 				}%
 			}{%
 				\insert\footEEins{%
 					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEEparindent\hangindent=\footEEhangindent
 					\vskip 2pt %
-					\CE@noteIitem{\print@footEE@marker{\thisbnum}{#2}}{\csuse{footEE@text@\thisbnum @#2}}%
+					\CE@noteEEitem{\print@footEE@marker{\thisbnum}{#2}}{\csuse{footEE@text@\thisbnum @#2}}%
 				}%
 			}%
 			\endgroup
@@ -880,12 +880,12 @@
 		\ifstrequal{#2}{quad}{%
 			\ifstrequal{##1}{T}{\gdef\CE@display@T{quad}\global\let\CE@noteTitem\CE@noteT@quad}{}%
 			\ifstrequal{##1}{E}{\gdef\CE@display@E{quad}\global\let\CE@noteEitem\CE@noteE@quad}{}%
-			\ifstrequal{##1}{I}{\gdef\CE@display@I{quad}\global\let\CE@noteIitem\CE@noteI@quad}{}%
+			\ifstrequal{##1}{EE}{\gdef\CE@display@EE{quad}\global\let\CE@noteEEitem\CE@noteEE@quad}{}%
 			\ifstrequal{##1}{C}{\gdef\CE@display@C{quad}\global\let\CE@noteCitem\CE@noteC@quad}{}%
 		}{%
 			\ifstrequal{##1}{T}{\gdef\CE@display@T{block}\global\let\CE@noteTitem\CE@noteT@block}{}%
 			\ifstrequal{##1}{E}{\gdef\CE@display@E{block}\global\let\CE@noteEitem\CE@noteE@block}{}%
-			\ifstrequal{##1}{I}{\gdef\CE@display@I{block}\global\let\CE@noteIitem\CE@noteI@block}{}%
+			\ifstrequal{##1}{EE}{\gdef\CE@display@EE{block}\global\let\CE@noteEEitem\CE@noteEE@block}{}%
 			\ifstrequal{##1}{C}{\gdef\CE@display@C{block}\global\let\CE@noteCitem\CE@noteC@block}{}%
 		}%
 	}%
@@ -896,10 +896,10 @@
 % Foot format.
 \newcommand{\CE@noteT@block}[2]{#1#2\par}
 \newcommand{\CE@noteE@block}[2]{#1#2\par}
-\newcommand{\CE@noteI@block}[2]{#1#2\par}
+\newcommand{\CE@noteEE@block}[2]{#1#2\par}
 \newcommand{\CE@noteT@quad}[2]{#1#2\quad}
 \newcommand{\CE@noteE@quad}[2]{#1#2\quad}
-\newcommand{\CE@noteI@quad}[2]{#1#2\quad}
+\newcommand{\CE@noteEE@quad}[2]{#1#2\quad}
 \newcommand{\CE@noteC@block}[2]{#1#2\par}
 \newcommand{\CE@noteC@quad}[2]{#1#2\quad}
 
@@ -963,8 +963,8 @@
 \let\CE@noteTitem\CE@noteT@block
 \gdef\CE@display@E{block}     
 \let\CE@noteEitem\CE@noteE@block
-\gdef\CE@display@I{block}     
-\let\CE@noteIitem\CE@noteI@block
+\gdef\CE@display@EE{block}     
+\let\CE@noteEEitem\CE@noteEE@block
 \gdef\CE@display@C{block}     
 \let\CE@noteCitem\CE@noteC@block
 
@@ -1091,10 +1091,10 @@
 		\csgdef{footEE@text@\the\CE@bnumcount @\the\value{footEE}}{#2}%
 		\CE@write@aux{\string\scfootEEAssoc{\the\CE@bnumcount}{\the\value{footEE}}{0pt}}%
 	}{%
-		\comparedisplay{\CE@display@I}{quad}%
+		\comparedisplay{\CE@display@EE}{quad}%
 		{%
 			\begingroup
-			\setbox0=\hbox{\footfontsize\CE@noteIitem{\print@footEE@marker{\the\CE@bnumcount}{\the\value{footEE}}}{\unexpanded{#2}}}%
+			\setbox0=\hbox{\footfontsize\CE@noteEEitem{\print@footEE@marker{\the\CE@bnumcount}{\the\value{footEE}}}{\unexpanded{#2}}}%
 			\dp0=0pt\relax
 			\ht0=\CE@fudgefactor\wd0\relax
 			\ifbool{CE@incritgroup}{%
@@ -1114,13 +1114,13 @@
 				\global\setbox\CE@local@footEEbox=\vbox{%
 					\unvbox\CE@local@footEEbox
 					\baselineskip=0pt\lineskip=0pt\lineskiplimit=-1000pt\parskip=0pt\relax
-					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEEparindent\hangindent=\footEEhangindent\CE@noteIitem{\print@footEE@marker{\the\CE@bnumcount}{\the\value{footEE}}}{\unexpanded{#2}}%
+					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEEparindent\hangindent=\footEEhangindent\CE@noteEEitem{\print@footEE@marker{\the\CE@bnumcount}{\the\value{footEE}}}{\unexpanded{#2}}%
 				}%
 			}{%
 				\insert\footEEins{%
 					\leftskip=0pt\relax\rightskip=0pt\relax\parfillskip=0pt plus 1fil\relax\hsize=\textwidth\footfontsize\parindent=\footEEparindent\hangindent=\footEEhangindent
 					\vskip 2pt %
-					\CE@noteIitem{\print@footEE@marker{\the\CE@bnumcount}{\the\value{footEE}}}{\unexpanded{#2}}%
+					\CE@noteEEitem{\print@footEE@marker{\the\CE@bnumcount}{\the\value{footEE}}}{\unexpanded{#2}}%
 				}%
 			}%
 			\endgroup
